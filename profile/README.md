@@ -4,6 +4,8 @@
 
 # omdsh-plugins
 
+English | [中文](https://github.com/omdsh-plugins/.github/blob/main/profile/README.zh.md)
+
 A collection of plugins for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) — modes for its web GUI, panels around the conversation, a way onto other machines, a keyboard map, two top-row readouts (spend, project status), and a hub that installs and configures the rest from inside Settings. Three applications to run them in, and a catalog so the hub can find them.
 
 **Nothing here modifies the harness.** Every feature ships as an out-of-tree bundle that a profile composes over `dsh-base`, through seams the harness already publishes: a slot, a service, a settings namespace, a route. That constraint is the whole design — the harness stays a tracked fork that can follow upstream, and a plugin written next year installs into a profile assembled today without either knowing about the other.
@@ -155,4 +157,4 @@ A field holding a credential is declared `.role('secret')`, stripped from every 
 ---
 
 **[The full README](https://github.com/omdsh-plugins/omdsh-plugins.github.io/blob/main/README.md)** — the half this page leaves out: the commands, the tooling's known rough edges, and what a plugin here agrees to.
-Also [in Chinese](https://github.com/omdsh-plugins/omdsh-plugins.github.io/blob/main/README.zh.md), and on [the site](https://omdsh-plugins.github.io/).
+Everything on one page, with the catalog and the conventions, is on [the site](https://omdsh-plugins.github.io/?lang=en).
