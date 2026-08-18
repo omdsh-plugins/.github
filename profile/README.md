@@ -6,19 +6,19 @@
 
 English | [中文](https://github.com/omdsh-plugins/.github/blob/main/profile/README.zh.md)
 
-A collection of plugins for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) — modes for its web GUI, panels around the conversation, a way onto other machines, a keyboard map, two top-row readouts (spend, project status), and a hub that installs and configures the rest from inside Settings. Three applications to run them in, and a catalog so the hub can find them.
+A collection of plugins for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) — modes for its web GUI, panels around the conversation, two ways to hand it something it cannot read on its own (documents, pictures), a way onto other machines, a keyboard map, two top-row readouts (spend, project status), and a hub that installs and configures the rest from inside Settings. Three applications to run them in, and a catalog so the hub can find them.
 
 **Nothing here modifies the harness.** Every feature ships as an out-of-tree bundle that a profile composes over `dsh-base`, through seams the harness already publishes: a slot, a service, a settings namespace, a route. That constraint is the whole design — the harness stays a tracked fork that can follow upstream, and a plugin written next year installs into a profile assembled today without either knowing about the other.
 
 ## What is in here
 
-Twelve plugins, three applications, and one catalog.
+Fourteen plugins, three applications, and one catalog.
 
 ### Modes — what the middle column is
 
 | Package | What it adds |
 |---|---|
-| [omdsh-base](https://github.com/omdsh-plugins/omdsh-base) | The session-mode system: the registry every mode plugin registers a segment into, the switch that renders them, and the dots that colour the sidebar by mode. It invents no mode, and contributes one: **Work**, the harness's own column, so a switch always has somewhere to switch back to. |
+| [omdsh-basemode](https://github.com/omdsh-plugins/omdsh-basemode) | The session-mode system: the registry every mode plugin registers a segment into, the switch that renders them, and the dots that colour the sidebar by mode. It invents no mode, and contributes one: **Work**, the harness's own column, so a switch always has somewhere to switch back to. |
 | [omdsh-chatmode](https://github.com/omdsh-plugins/omdsh-chatmode) | **Chat** and **Work**. Chat starts a conversation without picking a project directory and keeps those conversations together in a managed workspace. |
 | [omdsh-codemode](https://github.com/omdsh-plugins/omdsh-codemode) | **Code**. A harness terminal in the conversation's workspace, running as the column rather than beside it. |
 
@@ -31,6 +31,15 @@ Twelve plugins, three applications, and one catalog.
 | [omdsh-usage](https://github.com/omdsh-plugins/omdsh-usage) | Session spend, project spend, and account balance in the conversation's top row. |
 | [omdsh-status](https://github.com/omdsh-plugins/omdsh-status) | The current project's name with its git branch and change counts, at the right end of the conversation's top row. |
 | [omdsh-editor](https://github.com/omdsh-plugins/omdsh-editor) | Open the conversation's directory in the editor, terminal, or file manager you actually use. |
+
+### What the model can read
+
+A DeepSeek route carries text and nothing else. These two hand it the rest of what a person has on their desk, by turning it into text before it gets there.
+
+| Package | What it adds |
+|---|---|
+| [omdsh-document](https://github.com/omdsh-plugins/omdsh-document) | Attach a Word file, a deck, a spreadsheet, a PDF or any text file — from **Document** under the Attachments heading these two put in the composer's plus menu, by dropping it on the window, or by pasting it into the message box — and the host puts its text in front of the message, without a mark in the message box. |
+| [omdsh-vision](https://github.com/omdsh-plugins/omdsh-vision) | Sight, from a vision model you configure. Add a picture or a video from **Multimedia** in the same menu, by dropping it on the window, or by pasting it — and the agent gets `see_image`, `ask_image` and `watch_video` for the ones already on disk. |
 
 ### Reach — other machines
 
@@ -72,7 +81,7 @@ Each carries a pnpm workspace of its own, which is why none of them is a member 
                     │  installs · removes · configures everything   │
                     └───────────────────────────────────────────────┘
 
-  omdsh-base ──── the mode registry, the switch, the dots, and Work
+  omdsh-basemode ──── the mode registry, the switch, the dots, and Work
       ├── omdsh-chatmode ── Chat · Work
       └── omdsh-codemode ── Code
 
@@ -85,7 +94,7 @@ Each carries a pnpm workspace of its own, which is why none of them is a member 
       companion is not installed
 ```
 
-Three services here are published by plugins rather than by the harness: `sessionModes` (omdsh-base), `shortcut` (omdsh-shortcuts), and `remdev` (omdsh-remdev). Whether one exists is a property of the profile a person assembled, so **no plugin names another plugin's service in a top-level `inject`** — it reaches for it inside `apply`, on a restricted fiber, and stays inert when it is absent. One missing companion must never take the page down. That is rule 9 of the [conventions](https://github.com/omdsh-plugins/omdsh-plugins.github.io/blob/main/CONVENTIONS.md), and it is why any subset of this collection composes.
+Three services here are published by plugins rather than by the harness: `sessionModes` (omdsh-basemode), `shortcut` (omdsh-shortcuts), and `remdev` (omdsh-remdev). Whether one exists is a property of the profile a person assembled, so **no plugin names another plugin's service in a top-level `inject`** — it reaches for it inside `apply`, on a restricted fiber, and stays inert when it is absent. One missing companion must never take the page down. That is rule 9 of the [conventions](https://github.com/omdsh-plugins/omdsh-plugins.github.io/blob/main/CONVENTIONS.md), and it is why any subset of this collection composes.
 
 ## Install
 
@@ -110,7 +119,7 @@ The hub ships a command, and it installs anything in the catalog by name:
 
 ```sh
 npx @omdsh-plugins/omdsh-plughub list                       # what is on offer
-npx @omdsh-plugins/omdsh-plughub add omdsh-base omdsh-chatmode omdsh-codemode
+npx @omdsh-plugins/omdsh-plughub add omdsh-basemode omdsh-chatmode omdsh-codemode
 npx @omdsh-plugins/omdsh-plughub remove omdsh-codemode
 ```
 
@@ -118,10 +127,10 @@ That is the Settings tab's installer with argv where the button was — the same
 
 Ten of the twelve are why it exists. They are not on npm, so `dsh plugin --profile web add @omdsh-plugins/omdsh-chatmode` answers `ERR_PNPM_FETCH_404` and changes nothing — the profile is left exactly as it was. The git specifier that would work needs a pnpm build-allowlist key carrying the commit pnpm resolved, which can be copied out of a failure and never written down in advance; the command writes it for you.
 
-`omdsh-base` and `omdsh-plughub` are on npm, so those two also install the plain way:
+`omdsh-basemode` and `omdsh-plughub` are on npm, so those two also install the plain way:
 
 ```sh
-dsh plugin --profile web add @omdsh-plugins/omdsh-base
+dsh plugin --profile web add @omdsh-plugins/omdsh-basemode
 ```
 
 Order is a readability preference, not a requirement: a plugin composed before the service it wants waits on a restricted fiber rather than failing.
@@ -129,8 +138,8 @@ Order is a readability preference, not a requirement: a plugin composed before t
 **A version published in the last 24 hours does not install by name — through `dsh plugin`.** That is pnpm's caution and not npm's, so the `npx` line above is unaffected. pnpm holds a fresh release at arm's length — `minimumReleaseAge` defaults to a day — so an `add` run the morning after a release quietly records the version *before* it, and the hub then offers an update to the one you thought you asked for. Name the version, or waive the delay for that one command:
 
 ```sh
-dsh plugin --profile web add @omdsh-plugins/omdsh-base@<version>
-dsh plugin --profile web add @omdsh-plugins/omdsh-base --config.minimumReleaseAge=0
+dsh plugin --profile web add @omdsh-plugins/omdsh-basemode@<version>
+dsh plugin --profile web add @omdsh-plugins/omdsh-basemode --config.minimumReleaseAge=0
 ```
 
 The `minimumReleaseAge: 0` in this workspace's `pnpm-workspace.yaml` does not reach that install: the profile directory is its own pnpm root and inherits nothing from here.
@@ -138,7 +147,7 @@ The `minimumReleaseAge: 0` in this workspace's `pnpm-workspace.yaml` does not re
 Remove one the same way:
 
 ```sh
-dsh plugin --profile web remove @omdsh-plugins/omdsh-base
+dsh plugin --profile web remove @omdsh-plugins/omdsh-basemode
 ```
 
 ### From this checkout
@@ -148,7 +157,7 @@ Most of this is not published yet, and a plugin you are changing is never the pu
 ```sh
 pnpm install
 pnpm run build
-dsh plugin --profile web add "$PWD/omdsh-base" "$PWD/omdsh-chatmode" "$PWD/omdsh-codemode"
+dsh plugin --profile web add "$PWD/omdsh-basemode" "$PWD/omdsh-chatmode" "$PWD/omdsh-codemode"
 ```
 
 `omdsh-tui` is not a workspace member and installs into a profile of its own, which is where `omdsh-codemode` looks for it:
@@ -167,7 +176,7 @@ A profile composes exactly one surface bundle over `dsh-base`. `@deepseek-ai/dsh
 
 A plugin with anything to configure registers one settings namespace with a [schemastery] schema, and `omdsh-plughub` renders a form from that schema — labels, descriptions, validation, secret redaction, and the base/user layering all come from the harness. **No plugin teaches the hub anything about itself**, which is what lets a plugin installed today get correct labels in both languages without the hub being edited.
 
-Five plugins own a namespace: `omdsh-plughub`, `omdsh-shortcuts`, `omdsh-remdev`, `omdsh-remctrl`, `omdsh-usage`. The rest are configured, where they are configurable at all, in the profile's own `cordis.patch.yml` — each README says which it is.
+Seven plugins own a namespace: `omdsh-plughub`, `omdsh-shortcuts`, `omdsh-remdev`, `omdsh-remctrl`, `omdsh-usage`, `omdsh-document`, `omdsh-vision`. The rest are configured, where they are configurable at all, in the profile's own `cordis.patch.yml` — each README says which it is.
 
 A field holding a credential is declared `.role('secret')`, stripped from every response, and rendered as a write-only control.
 
