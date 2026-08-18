@@ -12,7 +12,7 @@
 
 ## 这里都有什么
 
-十四个插件、三个应用、一份目录清单。
+十三个插件、三个应用、一份目录清单。
 
 ### 模式——中间那一列是什么
 
@@ -39,20 +39,19 @@ DeepSeek 这条路只承载文字，别的都不行。这两个插件把人桌�
 | 包 | 它提供什么 |
 |---|---|
 | [omdsh-document](https://github.com/omdsh-plugins/omdsh-document) | 添加 Word、PPT、Excel、PDF 或任意文本文件——从这两个插件在加号菜单里立起的「附件」一栏中的**文档**、直接拖到窗口上，或者粘贴进输入框——宿主端会把它们的文字放到消息前面，输入框里不留任何标记。 |
-| [omdsh-vision](https://github.com/omdsh-plugins/omdsh-vision) | 用你配置的视觉模型给它一双眼睛。从同一栏里的**多媒体**、拖到窗口上，或者直接粘贴，都能添加图片和视频；已经在磁盘上的，模型还能自己用 `see_image`、`ask_image` 和 `watch_video` 去看。 |
+| [omdsh-vision](https://github.com/omdsh-plugins/omdsh-vision) | 用你配置的视觉模型给它一双眼睛。从同一栏里的**多媒体**添加图片和视频；视频也可以拖到窗口上或粘贴进输入框。图片的粘贴和拖入走 harness 自己的输入框轨道；已经在磁盘上的，模型还能自己用 `see_image`、`ask_image` 和 `watch_video` 去看。 |
 
 ### 触达——别的机器
 
 | 包 | 它提供什么 |
 |---|---|
-| [omdsh-remdev](https://github.com/omdsh-plugins/omdsh-remdev) | 把工作区接到一台 SSH 服务器上，在那边装好一个 `.dsh-server`，文件、终端和智能体都在那台机器上跑。 |
 | [omdsh-remctrl](https://github.com/omdsh-plugins/omdsh-remctrl) | 独立端口上的第二扇前门，前面挡着设备配对和分级方法白名单，好让 tailnet 上的一部手机能看进度、能批准它要做的事。**Status: M0**——只有门和锁。 |
 
 ### 底座
 
 | 包 | 它提供什么 |
 |---|---|
-| [omdsh-plughub](https://github.com/omdsh-plugins/omdsh-plughub) | 插件中心：设置里的一个页签，负责装上和卸掉这些插件，并用每个插件自己已经注册好的 settings schema 去配置它。 |
+| [omdsh-plughub](https://github.com/omdsh-plugins/omdsh-plughub) | 插件中心：设置里的一个页签，负责装上、停用并配置这些插件，用每个插件自己已经注册好的 settings schema。插件中心和模式系统都留在栈上。 |
 | [omdsh-shortcuts](https://github.com/omdsh-plugins/omdsh-shortcuts) | 为每个命令绑定一个快捷键，桌面菜单与网页端共用一份配置——一份文档，两个界面。它是这套约定的参考实现。 |
 
 ### 应用
@@ -78,7 +77,7 @@ DeepSeek 这条路只承载文字，别的都不行。这两个插件把人桌�
 
 ```
                     ┌──────────────── omdsh-plughub ────────────────┐
-                    │        装上 · 卸掉 · 配置其余全部              │
+                    │        装上 · 停用 · 配置其余全部              │
                     └───────────────────────────────────────────────┘
 
   omdsh-basemode ──── 模式注册表、模式开关、侧栏圆点，以及 Work
@@ -124,34 +123,28 @@ npx @omdsh-plugins/omdsh-plughub remove omdsh-codemode
 
 这就是设置里那个页签的安装器，只是入口从按钮换成了 argv——同一份目录、同一个 specifier、底下同一个 `dsh plugin`——所以这样装上的插件，和从页签装上的是同一条依赖、同一行 bundle。不指定 `--profile` 时它写进 `web` profile，而那个 profile 得先存在：`dsh --profile web` 会建一个。
 
-十二个里有十个是它存在的理由。它们不在 npm 上，所以 `dsh plugin --profile web add @omdsh-plugins/omdsh-chatmode` 会回 `ERR_PNPM_FETCH_404`，而且什么都不会改——profile 保持原样。能用的那条 git specifier 需要一条 pnpm 构建白名单，而那条记录里带着 pnpm 解析出来的 commit，只能从报错里抄、事先写不出来；这条命令替你写好。
-
-`omdsh-basemode` 和 `omdsh-plughub` 在 npm 上，所以这两个也可以按老写法装：
-
-```sh
-dsh plugin --profile web add @omdsh-plugins/omdsh-basemode
-```
+除了插件中心，每一个都是它存在的理由。从 npm 装的有两个：`omdsh-plughub`，就是上一节那条引导线，以及 `omdsh-basemode`，chatmode 和 codemode 注册进去的那个模式系统。其余的都从各自的 GitHub 仓库装，所以 `dsh plugin --profile web add @omdsh-plugins/omdsh-chatmode` 会回 `ERR_PNPM_FETCH_404`，而且什么都不会改——profile 保持原样。能用的那条 git specifier 需要一条 pnpm 构建白名单，而那条记录里带着 pnpm 解析出来的 commit，只能从报错里抄、事先写不出来；这条命令替你写好。
 
 顺序只是可读性上的偏好，不是要求：一个插件如果比它想要的服务先组合，它会在受限 fiber 上等，而不是失败。
 
-**24 小时之内发布的版本，走 `dsh plugin` 按名字是装不到的。** 这是 pnpm 的谨慎，不是 npm 的，所以上面那条 `npx` 不受影响。pnpm 会把新发布的版本先晾一会儿——`minimumReleaseAge` 默认就是一天——所以发布第二天早上跑的 `add`，悄悄记下的是它*前面*那个版本，然后插件中心又会提示你更新到你本以为已经装上的那个。要么点名版本，要么就这一条命令把这个延迟豁免掉：
+**24 小时之内发布的插件中心或 `omdsh-basemode`，走 `dsh plugin` 按名字是装不到的。** 这是 pnpm 的谨慎，不是 npm 的，所以上面那条 `npx` 不受影响。pnpm 会把新发布的版本先晾一会儿——`minimumReleaseAge` 默认就是一天——所以发布第二天早上跑的 `add`，悄悄记下的是它*前面*那个版本，然后插件中心又会提示你更新到你本以为已经装上的那个。要么点名版本，要么就这一条命令把这个延迟豁免掉：
 
 ```sh
-dsh plugin --profile web add @omdsh-plugins/omdsh-basemode@<version>
-dsh plugin --profile web add @omdsh-plugins/omdsh-basemode --config.minimumReleaseAge=0
+dsh plugin --profile web add @omdsh-plugins/omdsh-plughub@<version>
+dsh plugin --profile web add @omdsh-plugins/omdsh-plughub --config.minimumReleaseAge=0
 ```
 
 本 workspace 的 `pnpm-workspace.yaml` 里那句 `minimumReleaseAge: 0` 管不到那次安装：profile 目录自己就是一个 pnpm root，什么都不从这里继承。
 
-卸掉也是同一条路：
+卸掉插件中心也是同一条路：
 
 ```sh
-dsh plugin --profile web remove @omdsh-plugins/omdsh-basemode
+dsh plugin --profile web remove @omdsh-plugins/omdsh-plughub
 ```
 
 ### 从本仓库装
 
-这里大部分还没发布，而你正在改的那个插件，从来就不是已发布的那一份，所以在这里组的 profile 是从工作树装的。**先构建**——`dsh plugin add` 记的是 `link:` 依赖，装进去的文件*就是*这份 checkout，而一份没有 `lib/` 的 checkout 加载不了：
+插件中心和模式系统已经发布；其余的，以及你正在改的那个插件，从来就不是已发布的那一份，所以在这里组的 profile 是从工作树装的。**先构建**——`dsh plugin add` 记的是 `link:` 依赖，装进去的文件*就是*这份 checkout，而一份没有 `lib/` 的 checkout 加载不了：
 
 ```sh
 pnpm install
@@ -175,7 +168,7 @@ cd omdsh-tui && pnpm install && pnpm run install:profile
 
 有东西要配的插件会注册**一个** settings 命名空间，带一份 [schemastery] schema，然后 `omdsh-plughub` 拿这份 schema 渲染出表单——标签、说明、校验、密钥脱敏、base/user 分层，全都是 harness 现成的。**没有任何插件需要教插件中心关于自己的事**，正是这一点让今天装上的插件在两种语言下都能拿到正确的标签，而中心一行都不用改。
 
-有七个插件拥有自己的命名空间：`omdsh-plughub`、`omdsh-shortcuts`、`omdsh-remdev`、`omdsh-remctrl`、`omdsh-usage`、`omdsh-document`、`omdsh-vision`。其余的——在它们可配的范围内——是在 profile 自己的 `cordis.patch.yml` 里配的，每个 README 都会说清楚自己是哪一种。
+有六个插件拥有自己的命名空间：`omdsh-plughub`、`omdsh-shortcuts`、`omdsh-remctrl`、`omdsh-usage`、`omdsh-document`、`omdsh-vision`。其余的——在它们可配的范围内——是在 profile 自己的 `cordis.patch.yml` 里配的，每个 README 都会说清楚自己是哪一种。
 
 存放凭据的字段会声明 `.role('secret')`，在每一次响应里被剥掉，并渲染成只写控件。
 
